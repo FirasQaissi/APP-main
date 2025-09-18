@@ -1,5 +1,6 @@
 const express = require("express");
-const auth = require("../../auth/authService");
+const chalk = require("chalk");
+const {auth} = require("../../auth/authService");
 const {handleError} = require("../../utils/errorHandler");  
 const {
   getCards,
@@ -50,6 +51,7 @@ router.post("/", auth, async (req, res) => {
     }
 
     const card = await createCard({ ...req.body, user_id: userId });
+    console.log(card);
     return res.status(201).send(card);
   } catch (error) {
     return handleError(res, error.status || 500, error.message);
@@ -64,16 +66,18 @@ router.put("/:id", auth, async (req, res) => {
 
     if (!card) return handleError(res, 404, "Card not found");
 
-    if (card.user_id !== req.user._id) {
+    if (String(card.user_id) !== String(req.user._id)) {
       return handleError(res, 403, "You can update only your own cards");
     }
 
     const updated = await updateCard(id, req.body);
+    console.log(  chalk.yellowBright(`Card ${updated._id} updated by user ${req.user._id}`));
     return res.send(updated);
   } catch (error) {
     return handleError(res, error.status || 500, error.message);
   }
 });
+
 
 
 router.patch("/:id",auth, async (req, res) => {

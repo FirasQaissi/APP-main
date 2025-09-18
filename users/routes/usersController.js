@@ -86,8 +86,9 @@ router.patch("/:id", auth, async (req, res) => {
     const user = await getUser(id);
     if (!user) return handleError(res, 404, "User not found");
 
-    user.isBusiness = !user.isBusiness;
+    user.isBusiness = true?!user.isBusiness:user.isBusiness;
     await user.save();
+    console.log(chalk.blueBright(`User ${user._id} business status changed to ${user.isBusiness}`));
     return res.send(user);
   } catch (error) {
     return handleError(res, error.status || 500, error.message);
@@ -105,6 +106,7 @@ router.delete("/:id",auth, async (req, res) => {
    
 
     const user = await deleteUser(id);
+    console.log(chalk.redBright(`User ${user._id} deleted by ${_id}`));
     return res.send(user);
   } catch (error) {
     return handleError(res, error.status || 500, error.message);
